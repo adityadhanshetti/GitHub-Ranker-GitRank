@@ -5,7 +5,7 @@ const schema = new mongoose.Schema({
   name: { type: String, required: true },
   description: String,
   icon: String, // lucide icon name
-  category: { type: String, enum: ['activity', 'streak', 'open-source', 'review', 'ranking'], default: 'activity' },
+  category: { type: String, enum: ['activity', 'streak', 'open-source', 'review', 'community', 'craft', 'rhythm', 'ranking', 'milestone'], default: 'activity' },
   criteria: { metric: String, threshold: Number },
   points: { type: Number, default: 0 }, // XP
   order: { type: Number, default: 0 },

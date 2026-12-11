@@ -7,6 +7,7 @@ export const env = {
   port: num(process.env.PORT, 5000),
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
   mongoUri: process.env.MONGODB_URI || '',
+  mongoDbName: process.env.MONGODB_DB || 'gitrank',
   clerkSecretKey: process.env.CLERK_SECRET_KEY || '',
   clerkPublishableKey: process.env.CLERK_PUBLISHABLE_KEY || '',
   githubToken: process.env.GITHUB_TOKEN || '',

@@ -88,9 +88,9 @@ export default function Landing() {
       </section>
 
       <section className="border-t border-line bg-sidebar"><div className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
-        <div className="flex flex-wrap items-end justify-between gap-4"><h2 className="text-3xl font-medium tracking-tight">Badges and levels</h2><Link to="/sign-up" className="text-sm text-fg2 hover:text-fg">Start earning<ArrowRight size={14} strokeWidth={1.5} className="ml-1.5 inline" /></Link></div>
+        <div className="flex flex-wrap items-end justify-between gap-4"><h2 className="text-3xl font-medium tracking-tight">{ach?.items ? `${ach.items.length} badges across ${ach.categories.length} categories` : 'Badges and levels'}</h2><Link to="/sign-up" className="text-sm text-fg2 hover:text-fg">Start earning<ArrowRight size={14} strokeWidth={1.5} className="ml-1.5 inline" /></Link></div>
         <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {(ach?.items || []).slice(0, 8).map((a) => (
+          {(ach?.categories || []).slice(0, 8).map((c) => ach.items.find((i) => i.category === c.key)).filter(Boolean).map((a) => (
             <div key={a.key} className="rounded-xl border border-line bg-card p-5"><span className="flex size-10 items-center justify-center rounded-lg bg-accent-soft text-accent"><BadgeIcon name={a.icon} /></span><p className="mt-4 text-sm font-medium">{a.name}</p><p className="mt-1 text-[13px] text-fg2">{a.description}</p></div>))}
         </div>
       </div></section>

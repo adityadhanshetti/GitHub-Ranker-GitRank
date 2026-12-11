@@ -3,6 +3,7 @@ import { UserStats } from '../../models/UserStats.js';
 import { User } from '../../models/User.js';
 import { scoreActivities } from './engine.js';
 import { daysAgo, dayKey } from '../../utils/dates.js';
+import { Repository } from '../../models/Repository.js';
 import { evaluateAchievements } from '../achievements/index.js';
 
 export function computeStreaks(calendar) {
@@ -36,14 +37,21 @@ export async function recomputeUser(userId) {
   const stats = (await UserStats.findOne({ userId })) || new UserStats({ userId });
   const c = (t) => breakdown[t]?.count || 0;
   const weekAgo = daysAgo(7), twoWeeks = daysAgo(14), monthAgo = daysAgo(30);
-  let weekly = 0, monthly = 0, prevWeek = 0, night = 0, externalMerged = 0, contributions = 0;
+  let weekly = 0, monthly = 0, prevWeek = 0, night = 0, early = 0, weekend = 0, externalMerged = 0, contributions = 0;
+  const externalRepos = new Set();
   for (const a of acts) {
     const p = awards.get(String(a._id)) || 0; const d = new Date(a.activityDate);
     if (d >= weekAgo) weekly += p; else if (d >= twoWeeks) prevWeek += p;
     if (d >= monthAgo) monthly += p;
     if (a.eventType !== 'star_received' && a.eventType !== 'repo_created') {
-      const h = d.getUTCHours(); if (h < 5 && a.eventType !== 'commit') night++;
+      // commit records are per-day batches with no real time of day, so time-based badges skip them
+      if (a.eventType !== 'commit') {
+        const h = d.getUTCHours(); const dow = d.getUTCDay();
+        if (h < 5) night++; else if (h >= 5 && h < 8) early++;
+        if (dow === 0 || dow === 6) weekend++;
+      }
     }
+    if (a.isExternal && ['pr_merged', 'external_contribution'].includes(a.eventType)) externalRepos.add(a.repository);
     if (a.eventType === 'pr_merged' && a.isExternal) externalMerged++;
   }
   stats.totalCommits = c('commit');
@@ -58,7 +66,13 @@ export async function recomputeUser(userId) {
   const s = computeStreaks(stats.calendar);
   stats.currentStreak = s.current; stats.longestStreak = Math.max(s.longest, stats.longestStreak || 0);
   stats.consistency = s.consistency;
-  stats.nightActivities = night;
+  stats.nightActivities = night; stats.earlyBirdActivities = early; stats.weekendActivities = weekend;
+  stats.externalRepoCount = externalRepos.size;
+  stats.activeDays = stats.calendar.filter((d) => d.count > 0).length;
+  stats.bestDay = stats.calendar.reduce((m, d) => Math.max(m, d.count), 0);
+  stats.languageCount = (stats.languageStats || []).length;
+  const top = await Repository.findOne({ userId, isFork: false }).sort({ stars: -1 }).lean();
+  stats.topRepoStars = top?.stars || 0;
   stats.weeklyPoints = Math.round(weekly); stats.monthlyPoints = Math.round(monthly); stats.previousWeekPoints = Math.round(prevWeek);
   stats.breakdown = breakdown;
   await stats.save();

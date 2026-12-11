@@ -17,6 +17,13 @@ const schema = new mongoose.Schema({
   longestStreak: { type: Number, default: 0 },
   consistency: { type: Number, default: 0, index: -1 }, // % of last 90 days with activity
   nightActivities: { type: Number, default: 0 },
+  earlyBirdActivities: { type: Number, default: 0 },
+  weekendActivities: { type: Number, default: 0 },
+  activeDays: { type: Number, default: 0 },
+  bestDay: { type: Number, default: 0 },
+  externalRepoCount: { type: Number, default: 0 },
+  languageCount: { type: Number, default: 0 },
+  topRepoStars: { type: Number, default: 0 },
   weeklyPoints: { type: Number, default: 0 },
   monthlyPoints: { type: Number, default: 0 },
   previousWeekPoints: { type: Number, default: 0 },

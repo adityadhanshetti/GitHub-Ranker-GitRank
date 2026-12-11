@@ -2,13 +2,16 @@ import { Achievement } from '../../models/Achievement.js';
 import { UserAchievement } from '../../models/UserAchievement.js';
 import { UserStats } from '../../models/UserStats.js';
 import { User } from '../../models/User.js';
-import { ACHIEVEMENTS, levelFor } from './definitions.js';
+import { ACHIEVEMENTS, CATEGORIES, levelFor } from './definitions.js';
 
 export async function ensureAchievements() {
+  // drop badges that were removed from the catalogue, keep everything else
+  await Achievement.deleteMany({ key: { $nin: ACHIEVEMENTS.map((x) => x.key) } });
   await Achievement.bulkWrite(ACHIEVEMENTS.map((a) => ({ updateOne: { filter: { key: a.key }, update: { $set: a }, upsert: true } })));
 }
 
 function metricValue(metric, stats, user) {
+  if (metric === 'totalScore') return user.totalScore || 0;
   if (metric === 'rankTop') return user.currentRank > 0 ? Math.max(0, 101 - user.currentRank) : 0; // value reaches threshold(=1) when rank<=100
   return stats?.[metric] || 0;
 }
@@ -48,5 +51,5 @@ export async function achievementsForUser(userId) {
     return { ...d, unlocked: Boolean(o), unlockedAt: o?.unlockedAt, progress: { value: Math.min(value, target), target, ratio: Math.min(1, target ? value / target : 0) } };
   });
   xp += Math.round((user?.totalScore || 0) / 10);
-  return { items, ...levelFor(xp) };
+  return { items, categories: CATEGORIES, ...levelFor(xp) };
 }

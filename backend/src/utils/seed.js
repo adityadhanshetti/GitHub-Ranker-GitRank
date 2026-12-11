@@ -93,6 +93,13 @@ export async function seed({ force = false } = {}) {
     await UserStats.create({ userId: user._id, calendar, followers: Math.floor(skill * rnd() * 800), totalRepositories: nRepos, totalStars: repos.reduce((x, r) => x + r.stars, 0), languageStats: [...new Set([...langs, pick(['Shell', 'HTML', 'CSS'])])].map((n, idx) => ({ name: n, bytes: bytes(400000) / (idx + 1) + 20000 })), lastSyncedAt: new Date() });
     await recomputeUser(user._id);
   }
+  // Ranks were provisional while users were being inserted one by one, so redo the ranking badges against final ranks.
+  const { Achievement } = await import('../models/Achievement.js');
+  const { UserAchievement } = await import('../models/UserAchievement.js');
+  const { evaluateAchievements } = await import('../services/achievements/index.js');
+  const rankBadges = await Achievement.find({ category: 'ranking' }, { _id: 1 }).lean();
+  await UserAchievement.deleteMany({ achievementId: { $in: rankBadges.map((b) => b._id) } });
+  for (const u of await User.find({}, { _id: 1 }).lean()) await evaluateAchievements(u._id);
   await backfillHistory();
   // Build a snapshot, then nudge ranks so movement arrows have data.
   await dailySnapshot();

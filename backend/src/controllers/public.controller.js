@@ -6,6 +6,7 @@ import { Achievement } from '../models/Achievement.js';
 import { getLeaderboard, rankOf } from '../services/leaderboard/index.js';
 import { developerProfile, developerStats, getDeveloperByUsername, scoreBreakdown, publicUser } from '../services/dev.js';
 import { achievementsForUser } from '../services/achievements/index.js';
+import { CATEGORIES } from '../services/achievements/definitions.js';
 import { describeRules } from '../services/scoring/engine.js';
 import { getScoringConfig } from '../config/scoring.js';
 import { cached } from '../utils/cache.js';
@@ -71,7 +72,7 @@ export const achievementsAll = asyncHandler(async (req, res) => {
     User.countDocuments({}),
   ]);
   const c = new Map(counts.map((x) => [String(x._id), x.n]));
-  res.json({ items: defs.map((d) => ({ ...d, holders: c.get(String(d._id)) || 0, rarity: total ? Math.round(((c.get(String(d._id)) || 0) / total) * 100) : 0 })) });
+  res.json({ categories: CATEGORIES, items: defs.map((d) => ({ ...d, holders: c.get(String(d._id)) || 0, rarity: total ? Math.round(((c.get(String(d._id)) || 0) / total) * 100) : 0 })) });
 });
 export const achievementsMine = asyncHandler(async (req, res) => res.json(await achievementsForUser(req.user._id)));
 

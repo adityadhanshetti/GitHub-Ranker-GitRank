@@ -14,8 +14,11 @@ export async function connectDB() {
     logger.warn('MONGODB_URI not set: using an in-memory MongoDB (data is lost on restart)');
   }
   mongoose.set('strictQuery', true);
-  await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
-  logger.info('MongoDB connected');
+  // A URI without a database name makes MongoDB fall back to "test". Default to our own name,
+  // but respect a database already named in the URI.
+  const hasDbInUri = /^mongodb(\+srv)?:\/\/[^/]+\/[^/?]+/.test(uri);
+  await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000, ...(hasDbInUri ? {} : { dbName: env.mongoDbName }) });
+  logger.info(`MongoDB connected (database: ${mongoose.connection.name})`);
   return { usingMemory: Boolean(memoryServer) };
 }
 

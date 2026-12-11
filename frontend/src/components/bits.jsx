@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
-import { Award, CalendarCheck, Flame, FolderGit2, GitCommitHorizontal, GitMerge, Globe, MessagesSquare, Moon, Star, TrendingUp, Trophy, CircleDot, GitPullRequest } from 'lucide-react';
+import { CircleDot, GitCommitHorizontal, Hash, Gem, FolderGit2, GitPullRequest, GitPullRequestArrow, Flame, FlameKindling, CalendarCheck, Infinity as InfinityIcon, CalendarDays, Gauge, Globe, GitMerge, Plane, ArrowUpFromLine, Cog, Eye, MessagesSquare, ShieldCheck, Star, Sparkles, Rocket, Users, Megaphone, Bug, CircleCheckBig, Languages, Library, ClipboardList, Moon, Sunrise, Swords, Zap, Timer, TrendingUp, Medal, Trophy, Crown, Target, Mountain, Landmark, Award } from 'lucide-react';
 import { Avatar } from './ui';
 import { cn } from '../lib/utils';
 
-const ICONS = { GitCommitHorizontal, Moon, Flame, CalendarCheck, GitMerge, Globe, MessagesSquare, FolderGit2, Star, TrendingUp, Trophy };
+const ICONS = { GitCommitHorizontal, Hash, Gem, FolderGit2, GitPullRequest, GitPullRequestArrow, Flame, FlameKindling, CalendarCheck, CalendarDays, Gauge, Globe, GitMerge, Plane, ArrowUpFromLine, Cog, Eye, MessagesSquare, ShieldCheck, Star, Sparkles, Rocket, Users, Megaphone, Bug, CircleCheckBig, Languages, Library, ClipboardList, Moon, Sunrise, Swords, Zap, Timer, TrendingUp, Medal, Trophy, Crown, Target, Mountain, Landmark, Award, Infinity: InfinityIcon };
 export const BadgeIcon = ({ name, ...p }) => { const I = ICONS[name] || Award; return <I size={18} strokeWidth={1.5} {...p} />; };
 
 export const EVENT_LABEL = { commit: 'Commits', pr_opened: 'Pull requests opened', pr_merged: 'Pull requests merged', pr_review: 'Reviews', issue_opened: 'Issues opened', issue_closed: 'Issues closed', repo_created: 'Repositories created', star_received: 'Stars received', external_contribution: 'External contributions' };
