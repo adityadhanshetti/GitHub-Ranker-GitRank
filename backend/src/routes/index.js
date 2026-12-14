@@ -50,6 +50,7 @@ r.get('/compare', validate({ query: z.object({ users: z.string().transform((s) =
 r.get('/feed', validate({ query: z.object({ ...paging(50, 20), type: z.enum(['merged', 'repos', 'stars', 'reviews', 'issues', 'achievements']).optional() }) }), pub.feed);
 r.get('/meta/stats', pub.platformStats);
 r.get('/meta/scoring', pub.scoringRules);
+r.get('/meta/countries', pub.countryList);
 
 // GitHub (private)
 r.post('/github/sync', requireAuth, syncLimiter, me.sync);

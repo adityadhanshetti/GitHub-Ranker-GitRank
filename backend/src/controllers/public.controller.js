@@ -9,6 +9,7 @@ import { achievementsForUser } from '../services/achievements/index.js';
 import { CATEGORIES } from '../services/achievements/definitions.js';
 import { describeRules } from '../services/scoring/engine.js';
 import { getScoringConfig } from '../config/scoring.js';
+import { COUNTRIES, normalizeCountry, normalizeLanguage } from '../utils/normalize.js';
 import { cached } from '../utils/cache.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { ApiError } from '../utils/ApiError.js';
@@ -121,9 +122,10 @@ export const platformStats = asyncHandler(async (req, res) => {
       User.distinct('country', { country: { $ne: '' } }),
       User.distinct('languages'),
     ]);
-    return { developers, events: agg[0]?.events || 0, mergedPullRequests: agg[0]?.merged || 0, points: Math.round(agg[0]?.points || 0), countries: countries.sort(), languages: langs.sort() };
+    return { developers, events: agg[0]?.events || 0, mergedPullRequests: agg[0]?.merged || 0, points: Math.round(agg[0]?.points || 0), countries: [...new Set(countries.map(normalizeCountry).filter(Boolean))].sort((a, b) => a.localeCompare(b)), languages: [...new Set(langs.map(normalizeLanguage).filter(Boolean))].sort((a, b) => a.localeCompare(b)) };
   });
   res.json(data);
 });
 
+export const countryList = (req, res) => res.json({ items: COUNTRIES });
 export const scoringRules = (req, res) => res.json(describeRules(getScoringConfig()));

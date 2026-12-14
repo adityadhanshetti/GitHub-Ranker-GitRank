@@ -2,11 +2,13 @@ import { env } from './config/env.js';
 import { connectDB, disconnectDB } from './config/db.js';
 import { createApp } from './app.js';
 import { ensureAchievements } from './services/achievements/index.js';
+import { normalizeExistingUsers } from './utils/migrate.js';
 import { startJobs } from './jobs/index.js';
 import { logger } from './utils/logger.js';
 
 const { usingMemory } = await connectDB();
 await ensureAchievements();
+await normalizeExistingUsers();
 if (usingMemory) {
   const { seed } = await import('./utils/seed.js');
   await seed();

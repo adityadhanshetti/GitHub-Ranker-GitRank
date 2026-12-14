@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
-import { Button, Field, Input, Textarea } from './ui';
+import { useQuery } from '@tanstack/react-query';
+import { Button, Field, Input, Select, Textarea } from './ui';
+import { get } from '../lib/api';
 
 const LANGS = ['TypeScript', 'JavaScript', 'Python', 'Rust', 'Go', 'Java', 'Kotlin', 'C++', 'C#', 'Ruby', 'PHP', 'Swift'];
 const INTERESTS = ['Open source', 'Web', 'Systems', 'Data', 'Mobile', 'DevOps', 'Security', 'AI tooling', 'Games'];
@@ -23,6 +25,8 @@ function TagInput({ value, onChange, suggestions, placeholder }) {
 export function ProfileForm({ user, onSubmit, saving, submitLabel = 'Save changes', error }) {
   const [f, setF] = useState({ name: user.name || '', bio: user.bio || '', location: user.location || '', country: user.country || '', portfolio: user.portfolio || '', languages: user.languages || [], interests: user.interests || [] });
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const countries = useQuery({ queryKey: ['countries'], queryFn: () => get('/meta/countries'), staleTime: Infinity }).data?.items || [];
+  const countryOptions = f.country && !countries.includes(f.country) ? [f.country, ...countries] : countries;
   return (
     <form onSubmit={(e) => { e.preventDefault(); onSubmit({ ...f, name: f.name.trim() }); }} className="space-y-5">
       <div className="grid gap-5 sm:grid-cols-2">
@@ -32,7 +36,7 @@ export function ProfileForm({ user, onSubmit, saving, submitLabel = 'Save change
       <Field label="Bio" hint={`${f.bio.length} / 280`}><Textarea maxLength={280} value={f.bio} onChange={set('bio')} placeholder="What do you build?" /></Field>
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Location (optional)"><Input value={f.location} onChange={set('location')} placeholder="City" maxLength={80} /></Field>
-        <Field label="Country (optional)" hint="Used for country leaderboards"><Input value={f.country} onChange={set('country')} placeholder="Country" maxLength={60} /></Field>
+        <Field label="Country (optional)" hint="Used for country leaderboards"><Select className="w-full" value={f.country} onChange={set('country')}><option value="">Not set</option>{countryOptions.map((c) => <option key={c} value={c}>{c}</option>)}</Select></Field>
       </div>
       <Field label="Portfolio URL (optional)"><Input type="url" value={f.portfolio} onChange={set('portfolio')} placeholder="https://" /></Field>
       <Field label="Preferred languages"><TagInput value={f.languages} onChange={(v) => setF({ ...f, languages: v })} suggestions={LANGS} placeholder="Add a language and press Enter" /></Field>

@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { normalizeCountry, normalizeInterests, normalizeLanguages } from '../utils/normalize.js';
 
 const userSchema = new mongoose.Schema({
   clerkId: { type: String, required: true, unique: true },
@@ -25,6 +26,12 @@ const userSchema = new mongoose.Schema({
   rankSnapshot: { type: Number, default: 0 }, // rank at last daily snapshot, used for movement
   isDemo: { type: Boolean, default: false },
   createdAt: { type: Date, default: Date.now },
+});
+// Keep free-text fields canonical on every save, so equal values are stored identically.
+userSchema.pre('validate', function normalizeFields() {
+  if (this.isModified('country')) this.country = normalizeCountry(this.country);
+  if (this.isModified('languages')) this.languages = normalizeLanguages(this.languages);
+  if (this.isModified('interests')) this.interests = normalizeInterests(this.interests);
 });
 userSchema.index({ name: 'text', githubUsername: 'text' });
 
