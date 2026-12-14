@@ -64,7 +64,7 @@ export default function Compare() {
             })}
           </Card>
           <div className="grid gap-4 lg:grid-cols-2">
-            <Card><CardHeader title="Score history" hint={`${A.developer.name} in amber, ${B.developer.name} in grey`} /><div className="px-3 pb-4 pt-3"><DuelChart data={history} names={[A.developer.name, B.developer.name]} dataKeys={['a', 'b']} /></div></Card>
+            <Card><CardHeader title="Score history" hint={<span className="flex flex-wrap items-center gap-x-4 gap-y-1"><span className="flex items-center gap-1.5"><i className="size-2 rounded-full bg-accent" />{A.developer.name}</span><span className="flex items-center gap-1.5"><i className="size-2 rounded-full bg-fg2" />{B.developer.name}</span></span>} /><div className="px-3 pb-4 pt-3"><DuelChart data={history} names={[A.developer.name, B.developer.name]} dataKeys={['a', 'b']} /></div></Card>
             <Card><CardHeader title="Rank history" hint="Lower is better" /><div className="px-3 pb-4 pt-3"><DuelChart data={history} names={[A.developer.name, B.developer.name]} dataKeys={['ar', 'br']} reverse unit="" /></div></Card>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
