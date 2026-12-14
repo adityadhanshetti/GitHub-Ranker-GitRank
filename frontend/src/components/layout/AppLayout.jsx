@@ -6,7 +6,8 @@ import { Avatar, Button, Keycap, Skeleton } from '../ui';
 import { useAuth } from '../../lib/auth.jsx';
 import { useTheme } from '../../lib/theme.jsx';
 import { useClickOutside, useDebounced } from '../../lib/hooks';
-import { useMarkRead, useMe, useNotifications, useSearch } from '../../lib/queries';
+import { useMarkRead, useMe, useNotifications, useSearch, useThemes } from '../../lib/queries';
+import { themeVars } from '../../lib/themes';
 import { cn, timeAgo } from '../../lib/utils';
 
 const ICON = { size: 16, strokeWidth: 1.5 };
@@ -60,7 +61,7 @@ function GlobalSearch() {
   return (
     <div ref={ref} className="relative w-full max-w-sm">
       <Search {...ICON} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-      <input ref={input} value={q} onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} placeholder="Search" aria-label="Search developers"
+      <input ref={input} value={q} onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} placeholder="Search Developers" aria-label="Search developers"
         onKeyDown={(e) => { if (e.key === 'Enter' && data?.items?.[0]) go(data.items[0].username); }}
         className="h-9 w-full rounded-lg border border-line bg-raised pl-9 pr-9 text-sm text-fg placeholder:text-muted focus:border-accent/60 focus:outline-none" />
       <span className="absolute right-2.5 top-1/2 hidden -translate-y-1/2 sm:block"><Keycap>/</Keycap></span>
@@ -122,7 +123,19 @@ function UserMenu({ me }) {
   );
 }
 
+// Applies the signed-in user's chosen theme to the whole app by overriding the accent variables on <html>.
+function useAppAccent() {
+  const t = useThemes().data; const { theme: mode } = useTheme();
+  const sel = t?.items.find((i) => i.key === t.selected);
+  useEffect(() => {
+    const root = document.documentElement; const vars = themeVars(sel, mode); const keys = Object.keys(vars);
+    keys.forEach((k) => root.style.setProperty(k, vars[k]));
+    return () => keys.forEach((k) => root.style.removeProperty(k));
+  }, [sel, mode]);
+}
+
 export default function AppLayout() {
+  useAppAccent();
   const { isSignedIn, isLoaded } = useAuth();
   const { data } = useMe();
   const me = data?.user;

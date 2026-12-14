@@ -63,7 +63,7 @@ export default function Profile() {
         </div>
       </Card>
 
-      {stats.data?.calendar?.length ? <Skyline calendar={stats.data.calendar} palette={th.ramp} /> : <Card><CardHeader title="Contributions" /><EmptyState title="No contribution data yet" /></Card>}
+      {stats.data?.calendar?.length ? <Skyline calendar={stats.data.calendar} palette={th.ramp} defaultView="2d" /> : <Card><CardHeader title="Contributions" /><EmptyState title="No contribution data yet" /></Card>}
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">

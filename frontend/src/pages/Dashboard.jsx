@@ -107,7 +107,7 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      {a?.calendar?.length ? <Skyline calendar={a.calendar} /> : <Card><CardHeader title="Contributions" /><EmptyState title="No contribution data" text="Sync GitHub to load your calendar." /></Card>}
+      {a?.calendar?.length ? <Skyline calendar={a.calendar} defaultView="2d" /> : <Card><CardHeader title="Contributions" /><EmptyState title="No contribution data" text="Sync GitHub to load your calendar." /></Card>}
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card>
