@@ -3,15 +3,13 @@ import { ArrowRight, Eye, GitMerge, LineChart, ShieldCheck, Trophy } from 'lucid
 import { Logo } from '../components/Logo';
 import { Avatar, Button, RankMove } from '../components/ui';
 import { BadgeIcon } from '../components/bits';
-import { Heatmap } from '../components/Heatmap';
+import { Skyline } from '../components/Skyline';
 import { useAuth } from '../lib/auth.jsx';
 import { useLeaderboard, usePlatformStats, useAchievementCatalog } from '../lib/queries';
 import { useTheme } from '../lib/theme.jsx';
 import { fmt } from '../lib/utils';
 import { Moon, Sun } from 'lucide-react';
 
-// A fixed-looking calendar so the hero previews the heatmap without an API call.
-const previewCal = Array.from({ length: 365 }, (_, i) => { const d = new Date(); d.setUTCDate(d.getUTCDate() - (364 - i)); const n = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1; return { date: d.toISOString().slice(0, 10), count: n < 0.3 ? 0 : Math.floor(n * 14) }; });
 
 function Nav() {
   const { isSignedIn } = useAuth(); const { theme, toggle } = useTheme();
@@ -84,7 +82,7 @@ export default function Landing() {
               <li key={t} className="flex gap-4"><I size={18} strokeWidth={1.5} className="mt-0.5 shrink-0 text-muted" /><div><p className="text-sm font-medium">{t}</p><p className="text-[13px] text-fg2">{d}</p></div></li>))}
           </ul>
         </div>
-        <div className="rounded-2xl border border-line bg-card p-5"><p className="mb-4 text-sm">Contribution heatmap</p><Heatmap calendar={previewCal} /></div>
+        <Skyline title="Sample year" footer="Sample data. Your own year appears after you connect GitHub." defaultView="3d" showStats={false} />
       </section>
 
       <section className="border-t border-line bg-sidebar"><div className="mx-auto max-w-6xl px-4 py-24 sm:px-6">

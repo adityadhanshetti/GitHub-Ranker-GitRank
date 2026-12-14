@@ -29,6 +29,14 @@
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
 }
 
+/* Names the skyline component expects (shadcn-style), mapped onto our tokens. */
+:root {
+  --color-background: var(--card);
+  --color-foreground: var(--fg);
+  --color-border: var(--line);
+  --color-muted-foreground: var(--muted);
+}
+
 html { color-scheme: light; }
 html.dark { color-scheme: dark; }
 body { background: var(--bg); color: var(--fg); font-family: var(--font-sans); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { ArrowUpRight, RefreshCw } from 'lucide-react';
 import { Button, Card, CardHeader, Delta, EmptyState, ErrorState, PageHeader, ProgressBar, Skeleton } from '../components/ui';
-import { Heatmap } from '../components/Heatmap';
+import { Skyline } from '../components/Skyline';
 import { TrendChart, WeeklyBars } from '../components/charts';
 import { BadgeIcon, EVENT_ICON, EVENT_LABEL, Stat } from '../components/bits';
 import { useAnalytics, useMe, useMyActivity, useOverview, useSync } from '../lib/queries';
@@ -81,9 +81,9 @@ export default function Dashboard() {
       </Card>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
+        <Card className="flex flex-col lg:col-span-2">
           <CardHeader title="Points per day" hint="Last 30 days" />
-          <div className="px-3 pb-4 pt-3">{a?.trend?.length ? <TrendChart data={a.trend} /> : <EmptyState title="No activity in the last 30 days" />}</div>
+          <div className="min-h-[300px] flex-1 px-3 pb-4 pt-3">{a?.trend?.length ? <TrendChart data={a.trend} height="100%" /> : <EmptyState title="No activity in the last 30 days" />}</div>
         </Card>
         <Card>
           <CardHeader title="How you earned your score" hint="Points by activity" />
@@ -98,10 +98,7 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      <Card>
-        <CardHeader title="Contribution heatmap" hint="Contributions per day, last 12 months" />
-        <div className="p-5">{a?.calendar?.length ? <Heatmap calendar={a.calendar} /> : <EmptyState title="No contribution data" text="Sync GitHub to load your calendar." />}</div>
-      </Card>
+      {a?.calendar?.length ? <Skyline calendar={a.calendar} /> : <Card><CardHeader title="Contributions" /><EmptyState title="No contribution data" text="Sync GitHub to load your calendar." /></Card>}
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card>

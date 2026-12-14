@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ExternalLink, GitCompareArrows, Link2, MapPin, Star, GitFork } from 'lucide-react';
 import { Avatar, Button, Card, CardHeader, EmptyState, ErrorState, Segmented, Skeleton } from '../components/ui';
-import { Heatmap } from '../components/Heatmap';
+import { Skyline } from '../components/Skyline';
 import { HistoryChart } from '../components/charts';
 import { BadgeIcon, EVENT_ICON, Stat } from '../components/bits';
 import { useDeveloper, useDeveloperActivities } from '../lib/queries';
@@ -54,8 +54,7 @@ export default function Profile() {
         </div>
       </Card>
 
-      <Card><CardHeader title="Contributions" hint={`Current streak ${s.currentStreak || 0} days · longest ${s.longestStreak || 0}`} />
-        <div className="p-5">{stats.data?.calendar?.length ? <Heatmap calendar={stats.data.calendar} /> : <EmptyState title="No contribution data yet" />}</div></Card>
+      {stats.data?.calendar?.length ? <Skyline calendar={stats.data.calendar} /> : <Card><CardHeader title="Contributions" /><EmptyState title="No contribution data yet" /></Card>}
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
