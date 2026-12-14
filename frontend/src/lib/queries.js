@@ -47,3 +47,20 @@ export function useMarkRead() {
   const qc = useQueryClient();
   return useMutation({ mutationFn: () => api.post('/notifications/read'), onSuccess: () => qc.invalidateQueries({ queryKey: ['notifications'] }) });
 }
+
+export const useCheckIn = () => useAuthedQuery('checkin', '/checkin');
+export const useThemes = () => useAuthedQuery('themes', '/settings/themes');
+export function useSeasons() {
+  const { isSignedIn, isLoaded } = useAuth();
+  return useQuery({ queryKey: ['seasons', isSignedIn], queryFn: () => get('/seasons'), enabled: isLoaded, staleTime: 60_000 });
+}
+export function useCheckInAction() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (restore) => api.post('/checkin', { restore: Boolean(restore) }).then((r) => r.data),
+    onSuccess: (data) => {
+      qc.setQueriesData({ queryKey: ['checkin'] }, data);
+      ['overview', 'my-achievements', 'notifications', 'me'].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
+    },
+  });
+}

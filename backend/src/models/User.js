@@ -14,6 +14,7 @@ const userSchema = new mongoose.Schema({
   portfolio: { type: String, maxlength: 200, default: '' },
   languages: { type: [String], default: [], index: true },
   interests: { type: [String], default: [] },
+  profileTheme: { type: String, default: 'amber' },
   role: { type: String, enum: ['user', 'admin'], default: 'user' },
   onboarded: { type: Boolean, default: false },
   isPublic: { type: Boolean, default: true },

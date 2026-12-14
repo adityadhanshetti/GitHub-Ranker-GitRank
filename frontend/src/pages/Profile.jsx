@@ -1,10 +1,14 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ExternalLink, GitCompareArrows, Link2, MapPin, Star, GitFork } from 'lucide-react';
+import { ExternalLink, GitCompareArrows, Link2, MapPin, Share2, Star, GitFork } from 'lucide-react';
 import { Avatar, Button, Card, CardHeader, EmptyState, ErrorState, Segmented, Skeleton } from '../components/ui';
 import { Skyline } from '../components/Skyline';
 import { HistoryChart } from '../components/charts';
-import { BadgeIcon, EVENT_ICON, Stat } from '../components/bits';
+import { EVENT_ICON, Stat } from '../components/bits';
+import { BadgeMedal } from '../components/BadgeMedal';
+import ShareDialog from '../components/ShareDialog';
+import { coverStyle, themeVars } from '../lib/themes';
+import { useTheme } from '../lib/theme.jsx';
 import { useDeveloper, useDeveloperActivities } from '../lib/queries';
 import { useQuery } from '@tanstack/react-query';
 import { get } from '../lib/api';
@@ -16,6 +20,8 @@ export default function Profile() {
   const acts = useDeveloperActivities(username, { limit: 8, page: 1 });
   const stats = useQuery({ queryKey: ['dev-stats', username], queryFn: () => get(`/developers/${username}/stats`), enabled: !!username });
   const [hist, setHist] = useState('score');
+  const [share, setShare] = useState(false);
+  const { theme: mode } = useTheme();
 
   if (isLoading) return <div className="space-y-4"><Skeleton className="h-48" /><Skeleton className="h-28" /><Skeleton className="h-60" /></div>;
   if (error) return error.response?.status === 404
@@ -23,15 +29,18 @@ export default function Profile() {
     : <ErrorState error={error} onRetry={refetch} />;
 
   const { developer: d, stats: s, ranks, repositories, history, badges, level } = data;
+  const th = data.theme;
   const langs = stats.data?.languages || []; const total = langs.reduce((x, l) => x + l.bytes, 0) || 1;
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" style={themeVars(th, mode)}>
+      <ShareDialog username={d.username} open={share} onClose={() => setShare(false)} />
       <Card className="overflow-hidden">
-        <div className="h-28 border-b border-line bg-raised" style={{ backgroundImage: 'radial-gradient(var(--line) 1px, transparent 1px)', backgroundSize: '12px 12px' }} />
+        <div className="h-28 border-b border-line" style={coverStyle(th.pattern, mode, th.accent[mode])} />
         <div className="px-5 pb-5 sm:px-6">
           <div className="-mt-10 flex flex-wrap items-end justify-between gap-4">
             <Avatar src={d.avatar} name={d.name} size={80} className="ring-4 ring-card" />
             <div className="flex gap-2">
+              <Button onClick={() => setShare(true)}><Share2 size={16} strokeWidth={1.5} />Share</Button>
               <Button to={`/compare?a=${d.username}`}><GitCompareArrows size={16} strokeWidth={1.5} />Compare</Button>
               <a href={`https://github.com/${d.username}`} target="_blank" rel="noreferrer noopener" className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-raised px-4 text-sm font-medium text-fg transition-colors hover:bg-line"><ExternalLink size={16} strokeWidth={1.5} />GitHub</a>
             </div>
@@ -54,7 +63,7 @@ export default function Profile() {
         </div>
       </Card>
 
-      {stats.data?.calendar?.length ? <Skyline calendar={stats.data.calendar} /> : <Card><CardHeader title="Contributions" /><EmptyState title="No contribution data yet" /></Card>}
+      {stats.data?.calendar?.length ? <Skyline calendar={stats.data.calendar} palette={th.ramp} /> : <Card><CardHeader title="Contributions" /><EmptyState title="No contribution data yet" /></Card>}
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
@@ -81,7 +90,7 @@ export default function Profile() {
 
       <Card><CardHeader title="Badges" hint={`${badges.length} unlocked`} />
         <div className="grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-3">{badges.length ? badges.map((b) => (
-          <div key={b.key} className="flex items-center gap-3 rounded-lg border border-line p-3"><span className="flex size-10 items-center justify-center rounded-lg bg-raised text-accent"><BadgeIcon name={b.icon} /></span><div className="min-w-0"><p className="text-sm text-fg">{b.name}</p><p className="truncate text-xs text-muted">{shortDate(b.unlockedAt)} · {b.description}</p></div></div>)) : <p className="col-span-full text-[13px] text-muted">No badges yet</p>}</div></Card>
+          <div key={b.key} className="flex items-center gap-3 rounded-lg border border-line p-3"><BadgeMedal icon={b.icon} tier={b.tier} size={48} /><div className="min-w-0"><p className="text-sm text-fg">{b.name}</p><p className="truncate text-xs text-muted">{shortDate(b.unlockedAt)} · {b.description}</p></div></div>)) : <p className="col-span-full text-[13px] text-muted">No badges yet</p>}</div></Card>
       <p className="text-center text-xs text-muted">Looking for a rival? <Link className="underline hover:text-fg" to={`/compare?a=${d.username}`}>Compare @{d.username}</Link></p>
     </div>
   );

@@ -2,12 +2,14 @@ import { RefreshCw } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { ProfileForm } from '../components/ProfileForm';
 import { Button, Card, CardHeader, ErrorState, PageHeader, Skeleton } from '../components/ui';
-import { useMe, useScoringRules, useSync, useUpdatePreferences, useUpdateProfile } from '../lib/queries';
+import { Lock } from 'lucide-react';
+import { useMe, useScoringRules, useThemes, useSync, useUpdatePreferences, useUpdateProfile } from '../lib/queries';
 import { EVENT_LABEL } from '../components/bits';
 import { errorMessage } from '../lib/api';
 import { useTheme } from '../lib/theme.jsx';
 import { cn, timeAgo } from '../lib/utils';
 import { useState } from 'react';
+import { coverStyle } from '../lib/themes';
 
 const Toggle = ({ checked, onChange, label, hint }) => (
   <div className="flex items-center justify-between gap-6 py-3">
@@ -21,7 +23,7 @@ const Toggle = ({ checked, onChange, label, hint }) => (
 export default function Settings() {
   const { data, isLoading, error, refetch } = useMe({ refetchInterval: (q) => (q.state.data?.sync?.status === 'syncing' ? 3000 : false) });
   const update = useUpdateProfile(); const prefs = useUpdatePreferences(); const sync = useSync(); const rules = useScoringRules().data;
-  const { theme, toggle } = useTheme(); const [saved, setSaved] = useState(false);
+  const themes = useThemes().data; const { theme, toggle } = useTheme(); const [saved, setSaved] = useState(false);
   useQueryClient();
   if (isLoading) return <Skeleton className="h-96" />;
   if (error) return <ErrorState error={error} onRetry={refetch} />;
@@ -31,6 +33,19 @@ export default function Settings() {
       <PageHeader title="Settings" />
       <Card><CardHeader title="Public profile" hint="Shown on your developer page" />
         <div className="p-5"><ProfileForm user={user} saving={update.isPending} error={update.isError ? errorMessage(update.error) : (saved ? null : null)} onSubmit={(b) => update.mutate(b, { onSuccess: () => { setSaved(true); setTimeout(() => setSaved(false), 2500); } })} submitLabel={saved ? 'Saved' : 'Save changes'} /></div></Card>
+      {themes && <Card><CardHeader title="Profile theme" hint={`You are level ${themes.level}. Higher levels unlock more themes.`} />
+        <div className="grid grid-cols-2 gap-3 p-5 sm:grid-cols-3">
+          {themes.items.map((t) => { const on = themes.selected === t.key; return (
+            <button key={t.key} disabled={!t.unlocked || update.isPending} onClick={() => update.mutate({ profileTheme: t.key })} aria-pressed={on}
+              className={cn('overflow-hidden rounded-lg border text-left transition-colors', on ? 'border-accent' : 'border-line hover:border-fg2', !t.unlocked && 'cursor-not-allowed opacity-60 hover:border-line')}>
+              <div className="relative h-14 border-b border-line" style={coverStyle(t.pattern, theme, t.accent[theme])}>
+                <div className="absolute bottom-2 left-3 flex gap-1">{t.ramp[theme].map((c) => <i key={c} className="size-3 rounded-[3px]" style={{ background: c }} />)}</div>
+              </div>
+              <div className="flex items-center justify-between px-3 py-2"><span className="text-[13px] text-fg">{t.name}</span><span className="num flex items-center gap-1 font-mono text-xs text-muted">{t.unlocked ? (on ? 'Active' : '') : <><Lock size={12} strokeWidth={1.5} />Lv {t.level}</>}</span></div>
+            </button>); })}
+        </div>
+        {update.isError && <p className="px-5 pb-4 text-[13px] text-neg">{errorMessage(update.error)}</p>}
+      </Card>}
       <Card><CardHeader title="Preferences" />
         <div className="divide-y divide-line px-5 pb-2">
           <Toggle label="Public profile" hint="Appear on leaderboards, discovery and the feed" checked={user.isPublic} onChange={(v) => prefs.mutate({ isPublic: v })} />

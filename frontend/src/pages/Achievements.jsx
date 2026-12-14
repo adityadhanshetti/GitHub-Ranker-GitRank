@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Card, ErrorState, PageHeader, ProgressBar, Select, Skeleton } from '../components/ui';
-import { BadgeIcon } from '../components/bits';
+import { BadgeMedal, TIER_META, TierLabel } from '../components/BadgeMedal';
 import { useMyAchievements } from '../lib/queries';
 import { cn, fmt, shortDate } from '../lib/utils';
 
@@ -10,9 +10,9 @@ const SORTS = { default: 'Default order', closest: 'Closest to unlocking', unloc
 function Badge({ a }) {
   return (
     <Card className={cn('p-5', !a.unlocked && 'bg-transparent')}>
-      <div className="flex items-start gap-3">
-        <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-lg', a.unlocked ? 'bg-accent-soft text-accent' : 'bg-raised text-muted')}><BadgeIcon name={a.icon} /></span>
-        <div className="min-w-0"><p className={cn('text-sm font-medium', a.unlocked ? 'text-fg' : 'text-fg2')}>{a.name}</p><p className="mt-0.5 text-[13px] text-muted">{a.description}</p></div>
+      <div className="flex items-start gap-4">
+        <BadgeMedal icon={a.icon} tier={a.tier} locked={!a.unlocked} size={60} />
+        <div className="min-w-0"><p className={cn('text-sm font-medium', a.unlocked ? 'text-fg' : 'text-fg2')}>{a.name}</p><p className="mt-0.5 text-[13px] text-muted">{a.description}</p><TierLabel tier={a.tier} percent={a.percent} className="mt-2" /></div>
       </div>
       <div className="mt-4">
         {a.unlocked ? <p className="num font-mono text-xs text-muted">Unlocked {shortDate(a.unlockedAt)} · +{a.points} XP</p> : (<>
@@ -52,7 +52,7 @@ export default function Achievements() {
           <p className="num font-mono text-sm text-fg2">{fmt(data.xp)} / {fmt(data.next)} XP</p>
         </div>
         <ProgressBar value={data.progress} className="mt-4" />
-        <p className="mt-2 text-xs text-muted">XP comes from unlocked badges and one tenth of your score.</p>
+        <p className="mt-2 text-xs text-muted">XP comes from unlocked badges, one tenth of your score and 2 XP per daily check-in.</p>
       </Card>
 
       <div className="scroll-thin -mx-4 mb-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" role="tablist" aria-label="Achievement categories">
@@ -63,6 +63,9 @@ export default function Achievements() {
           </button>))}
       </div>
 
+      <ul className="mb-5 flex flex-wrap gap-x-5 gap-y-1 text-xs" aria-label="Rarity tiers">
+        {Object.entries(TIER_META).map(([k, m]) => <li key={k} className="flex items-center gap-1.5"><i className="size-2 rounded-full" style={{ background: m.text }} /><span className="text-fg2">{m.label}</span></li>)}
+      </ul>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 flex-1 sm:max-w-md">
           <p className="text-sm text-fg2">{current.blurb}</p>

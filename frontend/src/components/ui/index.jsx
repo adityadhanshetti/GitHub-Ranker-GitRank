@@ -27,11 +27,11 @@ export const CardHeader = ({ title, hint, action, className }) => (
   </div>
 );
 
-export const Avatar = ({ src, name, size = 32, className }) => {
+export const Avatar = ({ src, name, size = 32, className, ring }) => {
   const [failed, setFailed] = useState(false);
   return src && !failed
-    ? <img src={src} alt="" width={size} height={size} loading="lazy" onError={() => setFailed(true)} className={cn('shrink-0 rounded-full bg-raised object-cover', className)} style={{ width: size, height: size }} />
-    : <span className={cn('inline-flex shrink-0 items-center justify-center rounded-full bg-raised text-xs font-medium text-fg2', className)} style={{ width: size, height: size }}>{initials(name)}</span>;
+    ? <img src={src} alt="" width={size} height={size} loading="lazy" onError={() => setFailed(true)} className={cn('shrink-0 rounded-full bg-raised object-cover', className)} style={{ width: size, height: size, ...(ring && { boxShadow: `0 0 0 2px var(--card), 0 0 0 4px ${ring}` }) }} />
+    : <span className={cn('inline-flex shrink-0 items-center justify-center rounded-full bg-raised text-xs font-medium text-fg2', className)} style={{ width: size, height: size, ...(ring && { boxShadow: `0 0 0 2px var(--card), 0 0 0 4px ${ring}` }) }}>{initials(name)}</span>;
 };
 
 export const Skeleton = ({ className }) => <div className={cn('animate-pulse rounded-md bg-raised', className)} />;

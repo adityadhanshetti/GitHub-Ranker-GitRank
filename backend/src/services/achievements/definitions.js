@@ -31,6 +31,10 @@ export const ACHIEVEMENTS = [
   a(14, 'regular', 'Regular', 'Be active on 100 different days', 'CalendarDays', 'streak', 'activeDays', 100, 80),
   a(15, 'steady-hand', 'Steady Hand', 'Hold a 70% consistency score', 'Gauge', 'streak', 'consistency', 70, 100),
 
+  a(16, 'showing-up', 'Showing Up', 'Check in on GitRank 7 days in a row', 'Footprints', 'streak', 'visitLongest', 7, 50),
+  a(17, 'creature-of-habit', 'Creature of Habit', 'Check in on GitRank 30 days in a row', 'Anchor', 'streak', 'visitLongest', 30, 160),
+  a(18, 'regular-visitor', 'Regular Visitor', 'Check in on GitRank 100 times', 'DoorOpen', 'streak', 'visitTotal', 100, 120),
+
   // Open source
   a(20, 'outside-contributor', 'Outside Contributor', 'Get 3 PRs merged into repositories you do not own', 'Globe', 'open-source', 'externalMergedPullRequests', 3, 80),
   a(21, 'open-source-hero', 'Open Source Hero', 'Get 10 pull requests merged', 'GitMerge', 'open-source', 'mergedPullRequests', 10, 100),
@@ -75,6 +79,10 @@ export const ACHIEVEMENTS = [
   a(81, 'five-thousand', 'Five Thousand', 'Reach a score of 5,000', 'Mountain', 'milestone', 'totalScore', 5000, 150),
   a(82, 'ten-thousand', 'Ten Thousand', 'Reach a score of 10,000', 'Landmark', 'milestone', 'totalScore', 10000, 400),
 ];
+
+// Rarity tier by difficulty (XP reward). The UI also shows the live share of developers holding each badge.
+export const TIERS = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
+export const tierFor = (points) => (points <= 50 ? 'common' : points <= 100 ? 'uncommon' : points <= 160 ? 'rare' : points <= 300 ? 'epic' : 'legendary');
 
 // Level curve: level n starts at 50 * (n-1)^2 XP.
 export const levelFor = (xp) => {

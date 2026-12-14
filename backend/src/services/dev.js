@@ -8,6 +8,8 @@ import { cached } from '../utils/cache.js';
 import { rankOf } from './leaderboard/index.js';
 import { achievementsForUser } from './achievements/index.js';
 import { scoreActivities, describeRules } from './scoring/engine.js';
+import { getTheme } from './themes.js';
+import { tierFor } from './achievements/definitions.js';
 import { notFound } from '../utils/ApiError.js';
 
 export async function getDeveloperByUsername(username) {
@@ -16,7 +18,7 @@ export async function getDeveloperByUsername(username) {
   return user;
 }
 
-const publicUser = (u) => ({ id: u._id, username: u.githubUsername, name: u.name || u.githubUsername, avatar: u.avatar, bio: u.bio, location: u.location, country: u.country, portfolio: u.portfolio, languages: u.languages, interests: u.interests, joinedAt: u.createdAt, score: u.totalScore, rank: u.currentRank, role: u.role });
+const publicUser = (u) => ({ id: u._id, username: u.githubUsername, name: u.name || u.githubUsername, avatar: u.avatar, bio: u.bio, location: u.location, country: u.country, portfolio: u.portfolio, languages: u.languages, interests: u.interests, joinedAt: u.createdAt, score: u.totalScore, rank: u.currentRank, role: u.role, theme: u.profileTheme || 'amber' });
 
 export async function developerStats(user) {
   const [stats, weeklyRank, monthlyRank] = await Promise.all([
@@ -35,10 +37,10 @@ export async function developerProfile(user) {
       achievementsForUser(user._id),
     ]);
     return {
-      developer: publicUser(user), stats, ranks,
+      developer: publicUser(user), stats, ranks, theme: getTheme(user.profileTheme),
       repositories: repos,
       history: history.map((h) => ({ date: h.day, score: h.score, rank: h.rank })),
-      badges: ua.filter((x) => x.achievementId).map((x) => ({ key: x.achievementId.key, name: x.achievementId.name, icon: x.achievementId.icon, description: x.achievementId.description, unlockedAt: x.unlockedAt })),
+      badges: ua.filter((x) => x.achievementId).map((x) => ({ key: x.achievementId.key, name: x.achievementId.name, icon: x.achievementId.icon, description: x.achievementId.description, tier: tierFor(x.achievementId.points), unlockedAt: x.unlockedAt })),
       level: { level: ach.level, xp: ach.xp, progress: ach.progress, next: ach.next },
     };
   });

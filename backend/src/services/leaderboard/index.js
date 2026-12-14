@@ -3,8 +3,9 @@ import { User } from '../../models/User.js';
 import { UserStats } from '../../models/UserStats.js';
 import { cached } from '../../utils/cache.js';
 import { periodStart } from '../../utils/dates.js';
+import { isValidSeasonKey, seasonInfo, seasonKeyFor } from '../seasons.js';
 
-export const CATEGORIES = ['global', 'weekly', 'monthly', 'all-time', 'consistency', 'open-source', 'reviewers', 'rising'];
+export const CATEGORIES = ['global', 'weekly', 'monthly', 'season', 'all-time', 'consistency', 'open-source', 'reviewers', 'rising'];
 const TTL = 60_000;
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -17,9 +18,9 @@ function userFilter({ language, country, search }) {
 }
 
 // Score earned in a time window, grouped by user. Uses the {activityDate} index.
-async function windowScores(since, extraMatch = {}) {
+async function windowScores(since, extraMatch = {}, until = null) {
   const match = { pointsAwarded: { $gt: 0 }, ...extraMatch };
-  if (since) match.activityDate = { $gte: since };
+  if (since) match.activityDate = { $gte: since, ...(until ? { $lt: until } : {}) };
   const rows = await GitHubActivity.aggregate([
     { $match: match },
     { $group: { _id: '$userId', points: { $sum: '$pointsAwarded' }, commits: { $sum: { $cond: [{ $eq: ['$eventType', 'commit'] }, { $ifNull: ['$metadata.count', 1] }, 0] } }, prs: { $sum: { $cond: [{ $eq: ['$eventType', 'pr_opened'] }, 1, 0] } }, reviews: { $sum: { $cond: [{ $eq: ['$eventType', 'pr_review'] }, 1, 0] } }, external: { $sum: { $cond: [{ $eq: ['$eventType', 'external_contribution'] }, 1, 0] } }, activities: { $sum: 1 } } },
@@ -44,6 +45,12 @@ async function build(category, query) {
     const type = category === 'reviewers' ? 'pr_review' : 'external_contribution';
     const agg = await GitHubActivity.aggregate([{ $match: { eventType: type, pointsAwarded: { $gt: 0 } } }, { $group: { _id: '$userId', n: { $sum: 1 }, points: { $sum: '$pointsAwarded' } } }]);
     rows = agg.map((r) => ({ userId: String(r._id), value: r.n * 1000 + r.points, display: String(r.n) }));
+  } else if (category === 'season') {
+    // Seasons reward what you did inside the window, so passively collected stars are left out.
+    const key = isValidSeasonKey(query.season || '') ? query.season : seasonKeyFor();
+    const sn = seasonInfo(key);
+    const w = await windowScores(sn.start, { eventType: { $ne: 'star_received' } }, sn.endExclusive);
+    rows = w.map((r) => ({ userId: String(r._id), value: r.points, display: String(Math.round(r.points)), win: r }));
   } else if (category === 'weekly' || category === 'monthly') {
     const w = await windowScores(periodStart(category));
     rows = w.map((r) => ({ userId: String(r._id), value: r.points, display: String(Math.round(r.points)), win: r }));
@@ -68,7 +75,7 @@ async function build(category, query) {
       rank, userId: r.userId,
       movement: category === 'global' || category === 'all-time' ? (u.rankSnapshot ? u.rankSnapshot - u.currentRank : 0) : 0,
       name: u.name || u.githubUsername, username: u.githubUsername, avatar: u.avatar, country: u.country, languages: u.languages?.slice(0, 3),
-      score: category === 'weekly' || category === 'monthly' ? Math.round(r.value) : u.totalScore,
+      score: ['weekly', 'monthly', 'season'].includes(category) ? Math.round(r.value) : u.totalScore,
       metric: r.display,
       commits: r.win ? r.win.commits : s.totalCommits || 0,
       pullRequests: r.win ? r.win.prs : s.totalPullRequests || 0,

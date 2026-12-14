@@ -5,6 +5,8 @@ import { validate } from '../middleware/validate.js';
 import { syncLimiter } from '../middleware/rateLimit.js';
 import * as me from '../controllers/me.controller.js';
 import * as pub from '../controllers/public.controller.js';
+import * as checkin from '../controllers/checkin.controller.js';
+import * as cards from '../controllers/cards.controller.js';
 import * as admin from '../controllers/admin.controller.js';
 import { CATEGORIES } from '../services/leaderboard/index.js';
 import { EVENT_TYPES } from '../config/scoring.js';
@@ -29,7 +31,7 @@ r.use('/dashboard', dash);
 
 // Leaderboard (public, auth optional to highlight the viewer)
 r.get('/leaderboard/:category', optionalAuth,
-  validate({ params: z.object({ category: z.enum(CATEGORIES) }), query: z.object({ ...paging(100, 25), language: text, country: text, search: text }) }),
+  validate({ params: z.object({ category: z.enum(CATEGORIES) }), query: z.object({ ...paging(100, 25), language: text, country: text, search: text, season: z.string().regex(/^\d{4}-Q[1-4]$/).optional() }) }),
   pub.leaderboard);
 
 // Developers
@@ -48,6 +50,7 @@ r.get('/compare', validate({ query: z.object({ users: z.string().transform((s) =
 
 // Feed and platform info
 r.get('/feed', validate({ query: z.object({ ...paging(50, 20), type: z.enum(['merged', 'repos', 'stars', 'reviews', 'issues', 'achievements']).optional() }) }), pub.feed);
+r.get('/seasons', optionalAuth, pub.seasons);
 r.get('/meta/stats', pub.platformStats);
 r.get('/meta/scoring', pub.scoringRules);
 r.get('/meta/countries', pub.countryList);
@@ -57,7 +60,16 @@ r.post('/github/sync', requireAuth, syncLimiter, me.sync);
 r.get('/github/repositories', requireAuth, me.repositories);
 r.get('/github/contributions', requireAuth, me.contributions);
 
+// Shareable images (public SVG)
+r.get('/cards/:username/share.svg', validate({ params: z.object({ username }) }), cards.shareCard);
+r.get('/cards/:username/badge.svg', validate({ params: z.object({ username }) }), cards.badge);
+
+// Daily check-in (private)
+r.get('/checkin', requireAuth, checkin.status);
+r.post('/checkin', requireAuth, validate({ body: checkin.checkinBody }), checkin.perform);
+
 // Settings & notifications (private)
+r.get('/settings/themes', requireAuth, me.themes);
 r.patch('/settings/profile', requireAuth, validate({ body: me.profileSchema }), me.updateProfile);
 r.patch('/settings/preferences', requireAuth, validate({ body: me.prefsSchema }), me.updatePreferences);
 r.get('/notifications', requireAuth, me.notifications);

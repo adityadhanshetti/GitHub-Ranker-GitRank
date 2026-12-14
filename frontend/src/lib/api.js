@@ -1,6 +1,7 @@
 import axios from 'axios';
 
-export const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api', timeout: 20000 });
+export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+export const api = axios.create({ baseURL: API_URL, timeout: 20000 });
 
 // The auth provider registers how to build auth headers (Clerk bearer token or demo header).
 let headerProvider = async () => ({});

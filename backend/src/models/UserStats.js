@@ -16,6 +16,13 @@ const schema = new mongoose.Schema({
   currentStreak: { type: Number, default: 0, index: -1 },
   longestStreak: { type: Number, default: 0 },
   consistency: { type: Number, default: 0, index: -1 }, // % of last 90 days with activity
+  // daily check-in on the site (separate from GitHub activity)
+  visitStreak: { type: Number, default: 0 },
+  visitLongest: { type: Number, default: 0 },
+  visitTotal: { type: Number, default: 0 },
+  visitLastDay: String,
+  restoresLeft: { type: Number, default: 3 },
+  restoreMonth: String,
   nightActivities: { type: Number, default: 0 },
   earlyBirdActivities: { type: Number, default: 0 },
   weekendActivities: { type: Number, default: 0 },

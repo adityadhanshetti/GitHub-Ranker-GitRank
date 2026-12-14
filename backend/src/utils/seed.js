@@ -3,6 +3,7 @@ import { User } from '../models/User.js';
 import { UserStats } from '../models/UserStats.js';
 import { Repository } from '../models/Repository.js';
 import { GitHubActivity } from '../models/GitHubActivity.js';
+import { CheckIn } from '../models/CheckIn.js';
 import { recomputeUser } from '../services/scoring/recompute.js';
 import { ensureAchievements } from '../services/achievements/index.js';
 import { dailySnapshot } from '../jobs/index.js';
@@ -91,6 +92,12 @@ export async function seed({ force = false } = {}) {
     await GitHubActivity.insertMany(acts);
     const bytes = (n) => Math.round(rnd() * n);
     await UserStats.create({ userId: user._id, calendar, followers: Math.floor(skill * rnd() * 800), totalRepositories: nRepos, totalStars: repos.reduce((x, r) => x + r.stars, 0), languageStats: [...new Set([...langs, pick(['Shell', 'HTML', 'CSS'])])].map((n, idx) => ({ name: n, bytes: bytes(400000) / (idx + 1) + 20000 })), lastSyncedAt: new Date() });
+    // Daily check-ins: most users have a live streak that ended yesterday, so today's check-in is still open.
+    if (rnd() < 0.7) {
+      const L = int(1, Math.round(4 + skill * 40)); const yesterday = now - 864e5;
+      await CheckIn.insertMany(Array.from({ length: L }, (_, k) => ({ userId: user._id, day: dayKey(new Date(yesterday - k * 864e5)) })));
+      await UserStats.updateOne({ userId: user._id }, { $set: { visitStreak: L, visitLongest: L + int(0, 20), visitTotal: L + int(0, 90), visitLastDay: dayKey(new Date(yesterday)) } });
+    }
     await recomputeUser(user._id);
   }
   // Ranks were provisional while users were being inserted one by one, so redo the ranking badges against final ranks.

@@ -5,11 +5,12 @@ import { UserAchievement } from '../models/UserAchievement.js';
 import { Achievement } from '../models/Achievement.js';
 import { getLeaderboard, rankOf } from '../services/leaderboard/index.js';
 import { developerProfile, developerStats, getDeveloperByUsername, scoreBreakdown, publicUser } from '../services/dev.js';
-import { achievementsForUser } from '../services/achievements/index.js';
-import { CATEGORIES } from '../services/achievements/definitions.js';
+import { achievementsForUser, holderStats } from '../services/achievements/index.js';
+import { CATEGORIES, tierFor } from '../services/achievements/definitions.js';
 import { describeRules } from '../services/scoring/engine.js';
 import { getScoringConfig } from '../config/scoring.js';
 import { COUNTRIES, normalizeCountry, normalizeLanguage } from '../utils/normalize.js';
+import { seasonsOverview } from '../services/seasons.js';
 import { cached } from '../utils/cache.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { ApiError } from '../utils/ApiError.js';
@@ -67,13 +68,8 @@ export const developerActivities = asyncHandler(async (req, res) => {
 });
 
 export const achievementsAll = asyncHandler(async (req, res) => {
-  const [defs, counts, total] = await Promise.all([
-    Achievement.find().sort({ order: 1 }).lean(),
-    UserAchievement.aggregate([{ $group: { _id: '$achievementId', n: { $sum: 1 } } }]),
-    User.countDocuments({}),
-  ]);
-  const c = new Map(counts.map((x) => [String(x._id), x.n]));
-  res.json({ categories: CATEGORIES, items: defs.map((d) => ({ ...d, holders: c.get(String(d._id)) || 0, rarity: total ? Math.round(((c.get(String(d._id)) || 0) / total) * 100) : 0 })) });
+  const [defs, holders] = await Promise.all([Achievement.find().sort({ order: 1 }).lean(), holderStats()]);
+  res.json({ categories: CATEGORIES, items: defs.map((d) => ({ ...d, tier: tierFor(d.points), holders: holders.byId.get(String(d._id)) || 0, percent: holders.total ? Math.round(((holders.byId.get(String(d._id)) || 0) / holders.total) * 1000) / 10 : 0 })) });
 });
 export const achievementsMine = asyncHandler(async (req, res) => res.json(await achievementsForUser(req.user._id)));
 
@@ -127,5 +123,10 @@ export const platformStats = asyncHandler(async (req, res) => {
   res.json(data);
 });
 
+export const seasons = asyncHandler(async (req, res) => {
+  const data = await seasonsOverview();
+  const me = req.user ? await rankOf(req.user._id, 'season') : null;
+  res.json({ ...data, me: me ? { rank: me } : null });
+});
 export const countryList = (req, res) => res.json({ items: COUNTRIES });
 export const scoringRules = (req, res) => res.json(describeRules(getScoringConfig()));

@@ -1,11 +1,15 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowUpRight, RefreshCw } from 'lucide-react';
+import { ArrowUpRight, RefreshCw, Share2 } from 'lucide-react';
 import { Button, Card, CardHeader, Delta, EmptyState, ErrorState, PageHeader, ProgressBar, Skeleton } from '../components/ui';
 import { Skyline } from '../components/Skyline';
+import CheckInCard from '../components/CheckInCard';
+import ShareDialog from '../components/ShareDialog';
+import { useState } from 'react';
 import { TrendChart, WeeklyBars } from '../components/charts';
-import { BadgeIcon, EVENT_ICON, EVENT_LABEL, Stat } from '../components/bits';
+import { EVENT_ICON, EVENT_LABEL, Stat } from '../components/bits';
+import { BadgeMedal } from '../components/BadgeMedal';
 import { useAnalytics, useMe, useMyActivity, useOverview, useSync } from '../lib/queries';
 import { fmt, pctChange, shortDate, timeAgo } from '../lib/utils';
 
@@ -18,6 +22,7 @@ export default function Dashboard() {
   const { data: me } = useMe({ refetchInterval: (q) => (q.state.data?.sync?.status === 'syncing' ? 3000 : false) });
   const ov = useOverview(); const an = useAnalytics(); const act = useMyActivity({ limit: 8, page: 1 });
   const sync = useSync();
+  const [share, setShare] = useState(false);
   const syncing = me?.sync?.status === 'syncing' || sync.isPending;
 
   // when a sync finishes, refetch everything that depends on it
@@ -35,7 +40,8 @@ export default function Dashboard() {
   return (
     <div className="space-y-4">
       <PageHeader title="Overview" text={s.lastSyncedAt ? `Synced ${timeAgo(s.lastSyncedAt)}` : 'Not synced yet'}
-        action={<Button onClick={() => sync.mutate()} loading={syncing} disabled={syncing}><RefreshCw size={16} strokeWidth={1.5} className={syncing ? 'hidden' : ''} />{syncing ? 'Syncing' : 'Sync GitHub'}</Button>} />
+        action={<div className="flex gap-2"><Button onClick={() => setShare(true)}><Share2 size={16} strokeWidth={1.5} />Share</Button><Button onClick={() => sync.mutate()} loading={syncing} disabled={syncing}><RefreshCw size={16} strokeWidth={1.5} className={syncing ? 'hidden' : ''} />{syncing ? 'Syncing' : 'Sync GitHub'}</Button></div>} />
+      <ShareDialog username={me?.user?.username} open={share} onClose={() => setShare(false)} />
 
       {(me?.sync?.status === 'error' || sync.isError) && (
         <div className="rounded-xl border border-neg/30 bg-neg/10 px-4 py-3 text-sm text-fg">{me?.sync?.error || sync.error?.response?.data?.error?.message || 'Sync failed'}. Your last good data is still shown.</div>
@@ -61,15 +67,18 @@ export default function Dashboard() {
             <ProgressBar value={o.level.progress} />
           </div>
         </Card>
+        <div className="min-w-0 space-y-4">
+        <CheckInCard />
         <Card className="p-5">
           <p className="text-[13px] text-muted">Next achievement</p>
           {o.nextAchievement ? (
             <Link to="/achievements" className="mt-3 block">
-              <div className="flex items-center gap-3"><span className="flex size-10 items-center justify-center rounded-lg bg-raised text-fg2"><BadgeIcon name={o.nextAchievement.icon} /></span><div><p className="text-sm text-fg">{o.nextAchievement.name}</p><p className="text-[13px] text-muted">{o.nextAchievement.description}</p></div></div>
+              <div className="flex items-center gap-3"><BadgeMedal icon={o.nextAchievement.icon} tier={o.nextAchievement.tier} locked size={44} /><div><p className="text-sm text-fg">{o.nextAchievement.name}</p><p className="text-[13px] text-muted">{o.nextAchievement.description}</p></div></div>
               <ProgressBar value={o.nextAchievement.progress.ratio} className="mt-4" />
               <p className="num mt-2 font-mono text-xs text-muted">{fmt(o.nextAchievement.progress.value)} / {fmt(o.nextAchievement.progress.target)}</p>
             </Link>) : <p className="mt-3 text-sm text-fg2">Every achievement unlocked.</p>}
         </Card>
+        </div>
       </div>
 
       <Card>

@@ -8,9 +8,11 @@ import { developerStats, scoreBreakdown } from '../services/dev.js';
 import { syncUser } from '../services/github/sync.js';
 import { invalidate } from '../utils/cache.js';
 import { Repository } from '../models/Repository.js';
+import { THEMES } from '../services/themes.js';
+import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
-const meShape = (u) => ({ id: u._id, username: u.githubUsername, name: u.name, avatar: u.avatar, bio: u.bio, location: u.location, country: u.country, portfolio: u.portfolio, languages: u.languages, interests: u.interests, role: u.role, onboarded: u.onboarded, isPublic: u.isPublic, preferences: u.preferences, score: u.totalScore, rank: u.currentRank });
+const meShape = (u) => ({ id: u._id, username: u.githubUsername, name: u.name, avatar: u.avatar, bio: u.bio, location: u.location, country: u.country, portfolio: u.portfolio, languages: u.languages, interests: u.interests, role: u.role, onboarded: u.onboarded, profileTheme: u.profileTheme || 'amber', isPublic: u.isPublic, preferences: u.preferences, score: u.totalScore, rank: u.currentRank });
 
 export const me = asyncHandler(async (req, res) => {
   const [stats, ach] = await Promise.all([UserStats.findOne({ userId: req.user._id }).lean(), achievementsForUser(req.user._id)]);
@@ -86,10 +88,22 @@ export const profileSchema = z.object({
   languages: list.optional(),
   interests: list.optional(),
   onboarded: z.boolean().optional(),
+  profileTheme: z.string().trim().max(20).optional(),
 }).strict();
 export const prefsSchema = z.object({ isPublic: z.boolean().optional(), notifications: z.boolean().optional(), theme: z.enum(['dark', 'light']).optional() }).strict();
 
+export const themes = asyncHandler(async (req, res) => {
+  const { level } = await achievementsForUser(req.user._id);
+  res.json({ level, selected: req.user.profileTheme || 'amber', items: THEMES.map((t) => ({ ...t, unlocked: level >= t.level })) });
+});
+
 export const updateProfile = asyncHandler(async (req, res) => {
+  if (req.body.profileTheme !== undefined) {
+    const theme = THEMES.find((t) => t.key === req.body.profileTheme);
+    if (!theme) throw new ApiError(400, 'Unknown theme');
+    const { level } = await achievementsForUser(req.user._id);
+    if (level < theme.level) throw new ApiError(403, `${theme.name} unlocks at level ${theme.level}`);
+  }
   Object.assign(req.user, req.body);
   await req.user.save();
   invalidate('dev:'); invalidate('lb:');
